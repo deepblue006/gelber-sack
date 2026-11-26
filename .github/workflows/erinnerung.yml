@@ -1,0 +1,41 @@
+# Schickt am Vorabend der Gelber-Sack-Abholung eine Push-Mitteilung (17 und 19 Uhr Konstanzer Zeit).
+# Die vier Zeiten sind UTC: 15:01/17:01 gelten im Sommer, 16:01/18:01 im Winter.
+# "Run workflow" (von Hand starten) schickt sofort eine Test-Mitteilung.
+name: Gelber-Sack-Erinnerung
+
+on:
+  schedule:
+    - cron: '1 15 * * *'
+    - cron: '1 16 * * *'
+    - cron: '1 17 * * *'
+    - cron: '1 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Werkzeug installieren
+        run: pip install "pywebpush>=2,<3"
+      - name: Erinnerung senden
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_ABO: ${{ secrets.PUSH_ABO }}
+          ZEITPLAN: ${{ github.event.schedule }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python senden.py
+      - name: Zeitplan wach halten
+        # GitHub schaltet Zeitpl√§ne in √∂ffentlichen Projekten nach 60 Tagen ohne √Ñnderungen ab.
+        # Dieses erneute Einschalten bei jedem Lauf verhindert das.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/erinnerung.yml/enable"
