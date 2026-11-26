@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from pywebpush import WebPushException, webpush
 
 BERLIN = ZoneInfo("Europe/Berlin")
-ABSENDER = "https://deepblue006.github.io/gelber-sack/"
+ABSENDER = "https://deepblue006.github.io"
 TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August",
           "September", "Oktober", "November", "Dezember"]
